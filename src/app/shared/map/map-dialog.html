@@ -1,0 +1,83 @@
+<div class="map-dialog">
+  <header class="dialog-header">
+    <div class="header-icon" [style.--pin-color]="urgencyColor">
+      <mat-icon>location_on</mat-icon>
+    </div>
+    <div class="header-text">
+      <div class="title-row">
+        <span class="title">Ubicación del reporte #{{ shortId }}</span>
+        <app-urgency-chip [urgency]="data.urgency" [dense]="true" />
+        <app-status-chip [status]="data.status" [dense]="true" />
+      </div>
+      @if (data.address) {
+        <div class="subtitle">{{ data.address }}</div>
+      }
+    </div>
+    @if (data.editLocation) {
+      <button mat-flat-button class="edit-button" (click)="edit()">
+        <mat-icon>edit_location_alt</mat-icon>
+        Corregir ubicación
+      </button>
+    }
+    <button mat-icon-button (click)="close()" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div class="map-area">
+    <div #mapEl class="map-canvas"></div>
+
+    <div class="preset-bar">
+      @for (preset of presets; track preset.id) {
+        <button
+          type="button"
+          class="preset"
+          [class.active]="this.preset().id === preset.id"
+          (click)="setPreset(preset)"
+        >
+          <mat-icon>{{ preset.icon }}</mat-icon>
+          {{ presetLabel(preset) }}
+        </button>
+      }
+    </div>
+
+    <div class="zoom-controls">
+      <button mat-mini-fab (click)="recenter()" aria-label="Centrar">
+        <mat-icon>my_location</mat-icon>
+      </button>
+      <button mat-mini-fab (click)="zoom(1)" aria-label="Acercar">
+        <mat-icon>add</mat-icon>
+      </button>
+      <button mat-mini-fab (click)="zoom(-1)" aria-label="Alejar">
+        <mat-icon>remove</mat-icon>
+      </button>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label">Coordenadas</div>
+      <div class="info-coords">
+        <span>{{ coordinates }}</span>
+        <button mat-icon-button (click)="copyCoordinates()" aria-label="Copiar coordenadas">
+          <mat-icon>content_copy</mat-icon>
+        </button>
+      </div>
+      @if (data.description) {
+        <div class="info-description">{{ data.description }}</div>
+      }
+      <div class="info-links">
+        <button mat-stroked-button (click)="openGoogleMaps()">
+          <mat-icon>open_in_new</mat-icon>
+          Google Maps
+        </button>
+        <button mat-stroked-button (click)="openWaze()">
+          <mat-icon>navigation</mat-icon>
+          Waze
+        </button>
+        <button mat-stroked-button (click)="openOsm()">
+          <mat-icon>public</mat-icon>
+          OpenStreetMap
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

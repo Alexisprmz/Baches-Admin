@@ -1,0 +1,166 @@
+/* ===== Panel de Baches - Estilos globales ===== */
+
+:root {
+  --app-primary: #1b4965;
+  --app-background: #f4f6f8;
+  --app-surface: #ffffff;
+  --app-outline: #c7ccd1;
+  --app-text-muted: #5b6b7a;
+  --app-status-nuevo: #f57c00;
+  --app-status-revision: #1976d2;
+  --app-status-reparado: #2e7d32;
+  --app-urgency-baja: #2e7d32;
+  --app-urgency-media: #f9a825;
+  --app-urgency-alta: #c62828;
+  --app-jur-municipal: #1565c0;
+  --app-jur-estatal: #6a1b9a;
+  --app-jur-federal: #00695c;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: var(--app-background);
+  color: #1f2a33;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ===== Tarjetas ===== */
+.app-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-outline);
+  border-radius: 14px;
+}
+
+/* ===== Layout helpers ===== */
+.page {
+  padding: 20px;
+  max-width: 1500px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ===== Leaflet ===== */
+.leaflet-container {
+  font-family: Roboto, sans-serif;
+  background: #dfe6ec;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+/* ===== Pines de Leaflet (inyectados como HTML de divIcon) ===== */
+.map-pin {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pin-color, #c62828);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.map-pin .material-icons {
+  color: #fff;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.map-pulse {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--pin-color, #c62828);
+  border: 2.5px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-pulse .material-icons {
+  color: #fff;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.map-pulse-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--pin-color, #c62828);
+  background: color-mix(in srgb, var(--pin-color, #c62828) 18%, transparent);
+  animation: map-pulse 1.6s ease-out infinite;
+}
+
+.map-pulse-wrap {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-pulse-wrap .map-pulse-ring {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+}
+
+@keyframes map-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* ===== Diálogo de mapa ===== */
+.map-dialog-panel .mat-mdc-dialog-container {
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.map-dialog-panel .mat-mdc-dialog-surface {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.notifier-success {
+  --mdc-snackbar-container-color: #2e7d32;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+.notifier-info {
+  --mdc-snackbar-container-color: #1b4965;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+.notifier-error {
+  --mdc-snackbar-container-color: #c62828;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+

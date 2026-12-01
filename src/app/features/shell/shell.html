@@ -1,0 +1,212 @@
+<div class="app-layout" [class.sidebar-collapsed]="!isSidebarOpen()">
+  <!-- Única flecha para abrir y cerrar el menú lateral -->
+  <button
+    type="button"
+    class="sidebar-single-arrow-btn"
+    [class.is-collapsed]="!isSidebarOpen()"
+    (click)="toggleSidebar()"
+    [title]="isSidebarOpen() ? 'Cerrar menú lateral' : 'Abrir menú lateral'"
+  >
+    <mat-icon>{{ isSidebarOpen() ? 'chevron_left' : 'chevron_right' }}</mat-icon>
+  </button>
+
+  <!-- Barra lateral (Sidebar) -->
+  <aside class="app-sidebar" [class.collapsed]="!isSidebarOpen()">
+    <!-- Brand / Encabezado del Portal -->
+    <div class="sidebar-header">
+      <div class="portal-logo-box">
+        <img src="assets/logo.jpg" alt="Logo SMA" class="portal-logo-img" />
+      </div>
+      <div class="portal-brand-text">
+        <h1 class="portal-brand-title">InfraVial Portal</h1>
+        <span class="portal-brand-sub">Gesti&oacute;n de Red Vial</span>
+      </div>
+    </div>
+
+    <!-- Navegación principal (subida hasta la parte de arriba) -->
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active-nav-item"
+        class="nav-item"
+      >
+        <mat-icon class="nav-icon">grid_view</mat-icon>
+        <span class="nav-label">Dashboard</span>
+      </a>
+
+      <a
+        routerLink="/bandeja"
+        routerLinkActive="active-nav-item"
+        class="nav-item"
+      >
+        <mat-icon class="nav-icon">inbox</mat-icon>
+        <span class="nav-label">Bandeja de Reportes</span>
+        <span class="nav-badge">{{ totalReportsCount() }}</span>
+      </a>
+
+      <a
+        routerLink="/mapa"
+        routerLinkActive="active-nav-item"
+        class="nav-item"
+      >
+        <mat-icon class="nav-icon">map</mat-icon>
+        <span class="nav-label">Mapa de Calor Vial</span>
+      </a>
+
+      <a
+        routerLink="/cuadrillas"
+        routerLinkActive="active-nav-item"
+        class="nav-item"
+      >
+        <mat-icon class="nav-icon">engineering</mat-icon>
+        <span class="nav-label">Cuadrillas de Mantenimiento</span>
+        <span class="nav-badge badge-green">{{ activeCuadrillasCount() }}</span>
+      </a>
+    </nav>
+
+    <!-- Zona inferior del Sidebar -->
+    <div class="sidebar-footer">
+      <button type="button" class="footer-action-link logout-btn" (click)="logout()">
+        <mat-icon class="footer-icon">logout</mat-icon>
+        <span>Cerrar Sesi&oacute;n</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenido principal y barra superior -->
+  <div class="app-main-area">
+    <!-- Topbar Gubernamental -->
+    <header class="app-topbar">
+      <div class="topbar-left" [class.shifted-for-arrow]="!isSidebarOpen()">
+        <!-- Selector de Zonas / Jurisdicciones desde el Menú de Arriba -->
+        <div class="jurisdiction-tabs">
+          <button
+            type="button"
+            class="jur-tab"
+            [class.active-jur]="activeZone() === 'Municipal'"
+            (click)="setZone('Municipal')"
+            title="Filtrar por Zona Municipal"
+          >
+            Municipal
+          </button>
+          <button
+            type="button"
+            class="jur-tab"
+            [class.active-jur]="activeZone() === 'Estatal'"
+            (click)="setZone('Estatal')"
+            title="Filtrar por Zona Estatal"
+          >
+            Estatal
+          </button>
+          <button
+            type="button"
+            class="jur-tab"
+            [class.active-jur]="activeZone() === 'Federal'"
+            (click)="setZone('Federal')"
+            title="Filtrar por Zona Federal"
+          >
+            Federal
+          </button>
+        </div>
+      </div>
+
+      <!-- Lado derecho del topbar (SIN opción de cerrar sesión en el perfil de admin) -->
+      <div class="topbar-right">
+        <!-- Botón y menú de notificaciones operativas -->
+        <button
+          type="button"
+          class="icon-utility-btn"
+          [matMenuTriggerFor]="notificationsMenu"
+          title="Notificaciones operativas"
+        >
+          <mat-icon>notifications_none</mat-icon>
+          @if (unreadNotificationsCount() > 0) {
+            <span class="notification-indicator"></span>
+          }
+        </button>
+
+        <mat-menu #notificationsMenu="matMenu" class="admin-notifications-menu" xPosition="before">
+          <div class="notif-panel" (click)="$event.stopPropagation()">
+            <div class="notif-panel-header">
+              <div class="notif-header-title">
+                <mat-icon class="notif-header-icon">notifications_active</mat-icon>
+                <span>Notificaciones ({{ activeZone() }})</span>
+                @if (unreadNotificationsCount() > 0) {
+                  <span class="notif-count-pill">{{ unreadNotificationsCount() }} nuevas</span>
+                }
+              </div>
+              @if (unreadNotificationsCount() > 0) {
+                <button
+                  type="button"
+                  class="notif-mark-read-btn"
+                  (click)="markAllNotificationsRead($event)"
+                >
+                  Marcar leídas
+                </button>
+              }
+            </div>
+
+            <div class="notif-panel-list">
+              @for (item of notifications(); track item.id) {
+                <button
+                  type="button"
+                  class="notif-item"
+                  [class.unread]="!item.isRead"
+                  [class.urgent]="item.urgency === 'Alta'"
+                  (click)="openNotification(item)"
+                >
+                  <div
+                    class="notif-item-icon"
+                    [class.icon-urgent]="item.urgency === 'Alta'"
+                    [class.icon-repaired]="item.status === 'Reparado'"
+                  >
+                    <mat-icon>
+                      {{
+                        item.urgency === 'Alta'
+                          ? 'warning_amber'
+                          : item.status === 'Reparado'
+                            ? 'check_circle'
+                            : 'assignment'
+                      }}
+                    </mat-icon>
+                  </div>
+                  <div class="notif-item-body">
+                    <div class="notif-item-top">
+                      <span class="notif-item-title">{{ item.title }}</span>
+                      @if (!item.isRead) {
+                        <span class="notif-unread-dot"></span>
+                      }
+                    </div>
+                    <p class="notif-item-sub">{{ item.subtitle }}</p>
+                    <span class="notif-item-time">{{ item.timestamp | date: 'dd/MM/yyyy HH:mm' }}</span>
+                  </div>
+                </button>
+              } @empty {
+                <div class="notif-empty">
+                  <mat-icon>notifications_off</mat-icon>
+                  <span>Sin notificaciones en zona {{ activeZone() }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </mat-menu>
+
+        <!-- Perfil del usuario administrador general -->
+        <div class="user-profile-widget">
+          <div class="user-avatar-circle">
+            <mat-icon class="avatar-icon">account_circle</mat-icon>
+          </div>
+          <div class="user-info-text">
+            <span class="user-display-name">Administrador General</span>
+            <span class="user-role-label">Control Vial &middot; Zona {{ activeZone() }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Enrutador central -->
+    <main class="page-content-area">
+      <router-outlet />
+    </main>
+  </div>
+</div>

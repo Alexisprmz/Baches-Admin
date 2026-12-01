@@ -1,0 +1,203 @@
+<div class="bandeja-page">
+  <!-- Encabezado de la Bandeja de Reportes -->
+  <header class="bandeja-header">
+    <div class="header-titles">
+      <h1 class="main-title">Bandeja de Reportes de Deterioro Vial</h1>
+      <p class="main-subtitle">
+        Consola de triage, asignaci&oacute;n de cuadrillas y fiscalizaci&oacute;n t&eacute;cnica de baches en el municipio.
+      </p>
+    </div>
+
+    <!-- Píldoras de métricas superiores (Image 1) -->
+    <div class="header-metrics-strip">
+      <div class="header-metric-pill pill-critical">
+        <span class="pill-number">{{ criticalCount() }}</span>
+        <span class="pill-label">Pendientes Cr&iacute;ticos</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filtros y Barra de Acciones (SIN "+ Registrar Reporte Manual") -->
+  <section class="bandeja-controls-card">
+    <div class="controls-top-row">
+      <!-- Input de búsqueda local por folio o calle -->
+      <div class="search-input-box">
+        <mat-icon class="search-box-icon">search</mat-icon>
+        <input
+          type="text"
+          class="native-search-input"
+          placeholder="Buscar por Folio (ej. REP-2024-), Calle, Col. o ID..."
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+        />
+        @if (searchTerm()) {
+          <button type="button" class="clear-search-btn" (click)="clearSearch()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <!-- Selector de Jurisdicción -->
+      <div class="jurisdiction-filter-group">
+        <span class="filter-group-label">JURISDICCI&Oacute;N:</span>
+        <div class="jur-btn-group">
+          <button
+            type="button"
+            class="jur-btn"
+            [class.active]="selectedJur() === 'Municipal'"
+            (click)="selectJur('Municipal')"
+          >
+            Municipal
+          </button>
+          <button
+            type="button"
+            class="jur-btn"
+            [class.active]="selectedJur() === 'Estatal'"
+            (click)="selectJur('Estatal')"
+          >
+            Estatal
+          </button>
+          <button
+            type="button"
+            class="jur-btn"
+            [class.active]="selectedJur() === 'Federal'"
+            (click)="selectJur('Federal')"
+          >
+            Federal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros de Estatus y Urgencia -->
+    <div class="filters-bottom-row">
+      <div class="status-chips-strip">
+        <span class="chips-label">ESTATUS:</span>
+        <button
+          type="button"
+          class="status-filter-chip"
+          [class.chip-active]="!currentStatus()"
+          (click)="setStatusFilter(null)"
+        >
+          Todos ({{ totalCount() }})
+        </button>
+        <button
+          type="button"
+          class="status-filter-chip"
+          [class.chip-active]="currentStatus() === 'Nuevo'"
+          (click)="setStatusFilter('Nuevo')"
+        >
+          Nuevo ({{ summary().nuevos }})
+        </button>
+        <button
+          type="button"
+          class="status-filter-chip"
+          [class.chip-active]="currentStatus() === 'EnRevision'"
+          (click)="setStatusFilter('EnRevision')"
+        >
+          En Revisi&oacute;n ({{ summary().enRevision }})
+        </button>
+        <button
+          type="button"
+          class="status-filter-chip"
+          [class.chip-active]="currentStatus() === 'EnReparacion'"
+          (click)="setStatusFilter('EnRevision')"
+        >
+          En Reparaci&oacute;n (84)
+        </button>
+        <button
+          type="button"
+          class="status-filter-chip"
+          [class.chip-active]="currentStatus() === 'Reparado'"
+          (click)="setStatusFilter('Reparado')"
+        >
+          Reparado / Cerrado ({{ summary().reparados }})
+        </button>
+      </div>
+
+      <div class="urgency-chips-strip">
+        <span class="chips-label">URGENCIA:</span>
+        <button
+          type="button"
+          class="urgency-chip-btn chip-critica"
+          [class.active]="currentUrgency() === 'Alta'"
+          (click)="setUrgencyFilter('Alta')"
+        >
+          &bull; Cr&iacute;tica
+        </button>
+        <button
+          type="button"
+          class="urgency-chip-btn chip-alta"
+          [class.active]="currentUrgency() === 'Alta'"
+          (click)="setUrgencyFilter('Alta')"
+        >
+          &bull; Alta
+        </button>
+        <button
+          type="button"
+          class="urgency-chip-btn chip-media"
+          [class.active]="currentUrgency() === 'Media'"
+          (click)="setUrgencyFilter('Media')"
+        >
+          &bull; Media
+        </button>
+        <button
+          type="button"
+          class="urgency-chip-btn chip-baja"
+          [class.active]="currentUrgency() === 'Baja'"
+          (click)="setUrgencyFilter('Baja')"
+        >
+          &bull; Baja
+        </button>
+        @if (currentUrgency() || currentStatus() || searchTerm()) {
+          <button type="button" class="btn-clear-filters" (click)="clearAllFilters()">
+            <mat-icon class="clear-icon">filter_alt_off</mat-icon>
+            Limpiar
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido de la Tabla -->
+  @if (store.loading() && !store.hasLoadedOnce()) {
+    <div class="center-spinner"><mat-spinner diameter="44" /></div>
+  } @else if (filteredReports().length === 0) {
+    <div class="empty-state-card">
+      <mat-icon class="empty-icon">inbox</mat-icon>
+      <h3>No se encontraron reportes con los criterios seleccionados</h3>
+      <p>Prueba ajustando los filtros de estatus, urgencia o t&eacute;rmino de b&uacute;squeda.</p>
+      <button mat-stroked-button color="primary" (click)="clearAllFilters()">Restablecer filtros</button>
+    </div>
+  } @else {
+    <app-reports-table [reports]="filteredReports()" (open)="openReport($event)" />
+
+    <!-- Barra de Paginación -->
+    @if (pagination(); as pag) {
+      <footer class="table-pagination-footer">
+        <span class="pagination-info">
+          Mostrando {{ pag.from }} - {{ pag.to }} de {{ pag.total }} reportes
+        </span>
+        <div class="pagination-buttons">
+          <button
+            mat-stroked-button
+            [disabled]="!pag.hasPrevious || store.loading()"
+            (click)="store.previousPage()"
+          >
+            <mat-icon>chevron_left</mat-icon>
+            Anterior
+          </button>
+          <span class="current-page-tag">P&aacute;gina {{ pag.current }} de {{ pag.totalPages }}</span>
+          <button
+            mat-stroked-button
+            [disabled]="!pag.hasNext || store.loading()"
+            (click)="store.nextPage()"
+          >
+            Siguiente
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </footer>
+    }
+  }
+</div>

@@ -1,0 +1,261 @@
+<div class="overview-page">
+  <!-- Header de Zona y Jurisdicción Activa (Image 2) -->
+  <header class="zone-header-card">
+    <div class="zone-left">
+      <div class="zone-icon-box">
+        <mat-icon>account_balance</mat-icon>
+      </div>
+      <div class="zone-text-group">
+        <div class="zone-title-row">
+          <h2 class="zone-name">Zona Metropolitana de San Miguel de Allende</h2>
+          <span class="active-jur-badge">JURISDICCI&Oacute;N {{ jurisdiction().toUpperCase() }} ACTIVA</span>
+        </div>
+        <p class="zone-sub">
+          Monitoreo continuo de carpetas asf&aacute;lticas primarias y secundarias de los 9 cuadrantes urbanos.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 5 Tarjetas de Métricas KPI -->
+  <section class="kpi-grid">
+    <!-- Card 1 -->
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">REPORTES ACTIVOS</span>
+        <mat-icon class="kpi-icon icon-blue">assignment</mat-icon>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number">{{ totalReports() }}</span>
+        <span class="kpi-badge badge-green">&uarr; +14% vs mes</span>
+      </div>
+      <div class="kpi-progress-bar"><div class="bar-fill fill-blue" style="width: 70%"></div></div>
+    </div>
+
+    <!-- Card 2 (Crítico / Alerta) -->
+    <div class="kpi-card card-alert">
+      <div class="kpi-top">
+        <span class="kpi-label label-red">PELIGRO VIAL / CR&Iacute;TICO</span>
+        <mat-icon class="kpi-icon icon-red">warning</mat-icon>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number text-red">{{ criticalCount() }}</span>
+        <span class="kpi-sub-alert">&bull; Atenci&oacute;n obligatoria &lt; 24h</span>
+      </div>
+      <div class="kpi-alert-footer">
+        <span class="phase-tag">Prioridad Fase 1</span>
+        <span class="action-tag">Acci&oacute;n inmediata</span>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">EN INTERVENCI&Oacute;N</span>
+        <mat-icon class="kpi-icon icon-amber">construction</mat-icon>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number">{{ inRevisionCount() }}</span>
+        <span class="kpi-sub-text">🛠️ {{ activeBrigadasCount() }} brigadas en calle</span>
+      </div>
+      <div class="kpi-progress-bar"><div class="bar-fill fill-amber" style="width: 55%"></div></div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">BACHEO COMPLETADO</span>
+        <mat-icon class="kpi-icon icon-green">check_circle</mat-icon>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number">{{ reparadosCount() }}</span>
+        <span class="kpi-sub-text">&check; 92% efectividad</span>
+      </div>
+      <div class="kpi-progress-bar"><div class="bar-fill fill-green" style="width: 92%"></div></div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">TIEMPO PROMEDIO SLA</span>
+        <mat-icon class="kpi-icon icon-cyan">schedule</mat-icon>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-number">42 <small>hrs</small></span>
+        <span class="kpi-badge badge-green">&darr; -6h global</span>
+      </div>
+      <div class="kpi-progress-bar"><div class="bar-fill fill-cyan" style="width: 60%"></div></div>
+    </div>
+  </section>
+
+  <!-- Fila Central: Mapa Geosituacional + Tipología y Rendimiento -->
+  <section class="geospatial-row">
+    <!-- Columna Izquierda: Mapa de Puntos Calientes -->
+    <div class="map-card-box">
+      <div class="map-card-header">
+        <div>
+          <div class="map-title-row">
+            <mat-icon class="map-head-icon">map</mat-icon>
+            <h3 class="map-title">Mapa Geosituacional Vial - Puntos Calientes</h3>
+          </div>
+          <p class="map-subtitle">Filtro de telemetr&iacute;a en tiempo real por severidad de aver&iacute;a</p>
+        </div>
+
+        <div class="map-filter-pills">
+          <button type="button" class="map-tab active">Todos</button>
+          <button type="button" class="map-tab tab-red">Cr&iacute;ticos ({{ criticalCount() }})</button>
+          <button type="button" class="map-tab tab-amber">En Obra ({{ inRevisionCount() }})</button>
+          <button type="button" class="map-tab">Cuadrantes</button>
+        </div>
+      </div>
+
+      <!-- Mapa interactivo Leaflet -->
+      <div #mapEl class="embedded-leaflet-container"></div>
+    </div>
+
+    <!-- Columna Derecha: Rendimiento de Cuadrillas -->
+    <div class="right-analytics-col">
+      <!-- Rendimiento de Cuadrillas Activas -->
+      <div class="analytics-card">
+        <div class="card-head-row">
+          <div class="head-with-icon">
+            <mat-icon class="card-icon">speed</mat-icon>
+            <h4>Rendimiento de Cuadrillas Activas</h4>
+          </div>
+          <span class="shift-tag">Turno Matutino</span>
+        </div>
+
+        <div class="crews-perf-list">
+          @for (c of activeCuadrillas(); track c.id) {
+            <div class="crew-perf-item">
+              <div class="crew-perf-icon-box">
+                <mat-icon>engineering</mat-icon>
+              </div>
+              <div class="crew-perf-info">
+                <span class="crew-name">{{ c.name }}</span>
+                <span class="crew-sub">{{ c.supervisor }} &middot; {{ c.bachesAtendidosHoy }} baches atendidos hoy</span>
+              </div>
+              <span
+                class="crew-compliance-badge"
+                [class.badge-green]="c.compliancePercent >= 90"
+                [class.badge-amber]="c.compliancePercent < 90"
+              >
+                {{ c.compliancePercent }}% Cumplimiento
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabla Inferior: Reportes Críticos Recientes de Peligro Vial -->
+  <section class="critical-reports-section">
+    <div class="table-card-header">
+      <div class="crit-title-group">
+        <h3 class="crit-title">Reportes Cr&iacute;ticos Recientes de Peligro Vial</h3>
+        <span class="despacho-tag">Atenci&oacute;n Prioritaria &lt; 24 Horas</span>
+      </div>
+      <p class="crit-desc">Incidentes geolocalizados que superan el umbral de riesgo vehicular o peatonal.</p>
+    </div>
+
+    <div class="critical-table-wrapper">
+      <table class="critical-table">
+        <thead>
+          <tr>
+            <th>FOLIO / REGISTRO</th>
+            <th>EVIDENCIA FOTOGR&Aacute;FICA</th>
+            <th>UBICACI&Oacute;N GEORREFERENCIADA</th>
+            <th>NIVEL DE URGENCIA</th>
+            <th>DIMENSIONES EST.</th>
+            <th>CUADRILLA ASIGNADA</th>
+            <th class="text-right">ACCI&Oacute;N OPERATIVA</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (report of criticalReports(); track report.id; let i = $index) {
+            @let cuadrilla = cuadrillasService.getCuadrillaForReport(report.id, report.jurisdiction);
+            <tr class="crit-row" (click)="openReport(report)">
+              <!-- Folio -->
+              <td>
+                <span class="crit-folio">{{ formatFolio(report) }}</span>
+                <span class="crit-time">{{ formatDate(report.createdAt) }}</span>
+              </td>
+
+              <!-- Evidencia -->
+              <td>
+                <div class="evidence-cell">
+                  <div class="crit-thumb-box">
+                    @if (report.photoUrl) {
+                      <img [src]="report.photoUrl" alt="Evidencia" class="crit-img" />
+                    } @else {
+                      <mat-icon class="thumb-icon">photo_camera</mat-icon>
+                    }
+                  </div>
+                  <span class="photo-qty">1 foto</span>
+                </div>
+              </td>
+
+              <!-- Ubicación -->
+              <td>
+                <div class="crit-street">{{ report.address || report.description }}</div>
+                <div class="crit-cross">{{ report.description }}</div>
+              </td>
+
+              <!-- Urgencia -->
+              <td>
+                <span class="crit-urgency-pill">
+                  <span class="crit-dot"></span>
+                  <span>{{ report.urgency === 'Alta' ? 'Crítica' : report.urgency }}</span>
+                </span>
+              </td>
+
+              <!-- Dimensiones -->
+              <td>
+                <span class="dim-val">1.{{ 4 + i }}m &times; 0.{{ 8 + i }}m</span>
+                <span class="dim-prof">({{ 12 + i * 2 }}cm prof.)</span>
+              </td>
+
+              <!-- Cuadrilla Asignada -->
+              <td (click)="$event.stopPropagation()">
+                @if (cuadrilla) {
+                  <div class="assigned-pill-cell">
+                    <span class="assigned-crew-title">🛠️ {{ cuadrilla.code }} Asignada</span>
+                    <span class="assigned-crew-sub">{{ cuadrilla.status === 'asignada' ? 'En sitio / Progreso' : 'En camino' }}</span>
+                  </div>
+                } @else {
+                  <div class="unassigned-alert-pill">
+                    <mat-icon class="alert-mini">error_outline</mat-icon>
+                    <span>Sin Asignar</span>
+                  </div>
+                }
+              </td>
+
+              <!-- Acción Operativa -->
+              <td class="text-right" (click)="$event.stopPropagation()">
+                @if (cuadrilla) {
+                  <button
+                    type="button"
+                    class="btn-op btn-op-reassign"
+                    (click)="openReport(report)"
+                  >
+                    Ver Detalle
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-op btn-op-dispatch"
+                    (click)="openAssignDialog(report, null)"
+                  >
+                    <mat-icon>add_task</mat-icon>
+                    Asignar Cuadrilla
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

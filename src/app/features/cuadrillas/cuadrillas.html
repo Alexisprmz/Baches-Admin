@@ -1,0 +1,133 @@
+<div class="cuadrillas-page">
+  <!-- Header de Cuadrillas -->
+  <header class="cuadrillas-header">
+    <div class="header-titles">
+      <h1 class="main-title">Gesti&oacute;n y Monitoreo de Cuadrillas Viales</h1>
+      <p class="main-subtitle">
+        Control de personal operativo, maquinaria de bacheo y asignaci&oacute;n activa por reporte.
+      </p>
+    </div>
+
+    <!-- Píldoras de estado (Solo Disponibles y Asignadas) -->
+    <div class="header-counters">
+      <div class="c-pill pill-avail">
+        <span class="c-num">0{{ disponiblesCount() }}</span>
+        <span class="c-lbl">Disponibles</span>
+      </div>
+      <div class="c-pill pill-asignada">
+        <span class="c-num">0{{ asignadasCount() }}</span>
+        <span class="c-lbl">Asignadas a Reporte</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filtros de Cuadrillas -->
+  <div class="cuadrillas-filters-bar">
+    <div class="filter-chips">
+      <button type="button" class="filter-chip" [class.active]="selectedStatus() === null" (click)="filterStatus(null)">
+        Todas ({{ cuadrillas().length }})
+      </button>
+      <button type="button" class="filter-chip chip-green" [class.active]="selectedStatus() === 'disponible'"
+        (click)="filterStatus('disponible')">
+        Disponibles ({{ disponiblesCount() }})
+      </button>
+      <button type="button" class="filter-chip chip-blue" [class.active]="selectedStatus() === 'asignada'"
+        (click)="filterStatus('asignada')">
+        Asignadas a Reporte ({{ asignadasCount() }})
+      </button>
+    </div>
+
+    <div class="filter-jurisdiction">
+      <span class="jur-label">Zona / Jurisdicci&oacute;n:</span>
+      <select [ngModel]="selectedJur()" (ngModelChange)="onJurisdictionChange($event)" class="jur-native-select">
+        <option value="Todos">Todas las zonas</option>
+        <option value="Municipal">Municipal</option>
+        <option value="Estatal">Estatal</option>
+        <option value="Federal">Federal</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Grid de Cuadrillas -->
+  <section class="cuadrillas-grid">
+    @for (c of filteredCuadrillas(); track c.id) {
+    <div class="cuadrilla-card">
+      <div class="c-card-top">
+        <div class="c-title-row">
+          <div class="c-badge-icon">
+            <mat-icon>engineering</mat-icon>
+          </div>
+          <div>
+            <h3 class="c-name">{{ c.name }}</h3>
+            <span class="c-jur">{{ c.code }} &middot; {{ c.jurisdiction }}</span>
+          </div>
+        </div>
+
+        <span class="c-status-badge" [class.st-avail]="c.status === 'disponible'"
+          [class.st-asignada]="c.status === 'asignada'">
+          ● {{ statusLabel(c.status) }}
+        </span>
+      </div>
+
+      <p class="c-specialty">{{ c.specialty }}</p>
+
+      <div class="c-details-grid">
+        <div class="c-detail-item">
+          <span class="d-label">SUPERVISOR A CARGO</span>
+          <strong class="d-val">{{ c.supervisor }}</strong>
+        </div>
+        <div class="c-detail-item">
+          <span class="d-label">PERSONAL ACTIVO</span>
+          <strong class="d-val">{{ c.operativesCount }} operarios en campo</strong>
+        </div>
+        <div class="c-detail-item">
+          <span class="d-label">VEH&Iacute;CULO Y PLACAS</span>
+          <strong class="d-val">{{ c.vehicle }} ({{ c.plateNumber }})</strong>
+        </div>
+        <div class="c-detail-item">
+          <span class="d-label">UBICACI&Oacute;N GPS</span>
+          <strong class="d-val text-blue">📍 {{ c.currentLocation }}</strong>
+        </div>
+      </div>
+
+      <!-- Métricas de Desempeño -->
+      <div class="c-stats-row">
+        <div class="stat-box">
+          <span class="stat-num">{{ c.bachesAtendidosHoy }}</span>
+          <span class="stat-lbl">Baches Hoy</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <span class="stat-num text-green">{{ c.compliancePercent }}%</span>
+          <span class="stat-lbl">Cumplimiento</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <span class="stat-num">Tel:</span>
+          <span class="stat-lbl">{{ c.phone }}</span>
+        </div>
+      </div>
+
+      <!-- Estado de Asignación y Localización -->
+      <div class="c-card-actions">
+        @if (c.status === 'asignada') {
+        <div class="assigned-lock-badge">
+          <mat-icon>assignment_turned_in</mat-icon>
+          <span>Asignada a reporte {{ formatAssignedFolio(c.assignedReportId) }}</span>
+        </div>
+        } @else {
+        <div class="assigned-lock-badge">
+          <mat-icon>check_circle_outline</mat-icon>
+          <span>Disponible para asignaci&oacute;n</span>
+        </div>
+        }
+
+        <button type="button" class="btn-map-locate" (click)="goToMap()">
+          <mat-icon>location_searching</mat-icon>
+          <span>Localizar en Mapa</span>
+        </button>
+      </div>
+    </div>
+    }
+  </section>
+</div>

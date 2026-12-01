@@ -1,0 +1,306 @@
+<div class="report-detail-page">
+  @if (loading() && !detail()) {
+    <div class="center-spinner"><mat-spinner diameter="46" /></div>
+  } @else if (detail(); as report) {
+    <!-- Breadcrumb superior -->
+    <nav class="breadcrumb-nav">
+      <a (click)="back()" class="crumb-link">Bandeja de Reportes</a>
+      <span class="crumb-sep">&gt;</span>
+      <span class="crumb-current">Folio {{ formatFolio(report.id) }}</span>
+      <span class="crumb-sep">&middot;</span>
+      <span class="crumb-address">{{ report.address || report.description }}</span>
+    </nav>
+
+    <!-- Header Principal del Reporte (Image 3) -->
+    <header class="detail-top-card">
+      <div class="top-card-left">
+        <div class="folio-row">
+          <h1 class="report-folio-title">{{ formatFolio(report.id) }}</h1>
+          <span class="status-indicator-tag" [class.status-reparacion]="assignedCuadrilla()">
+            ● {{ assignedCuadrilla() ? 'En Reparación' : report.status }}
+          </span>
+        </div>
+
+        <div class="report-tags-row">
+          <span class="tag-alert-severity">
+            <mat-icon class="mini-icon">warning</mat-icon>
+            {{ report.urgency === 'Alta' ? 'Alta Severidad (3+ reportes) · Riesgo Vial' : report.urgency === 'Media' ? 'Media Severidad (2 reportes)' : 'Baja Severidad (1er reporte)' }}
+          </span>
+          <span class="tag-jurisdiction">
+            Jurisdicci&oacute;n {{ report.jurisdiction }} &middot; Obras P&uacute;blicas
+          </span>
+        </div>
+
+        <div class="report-metadata-line">
+          <mat-icon class="meta-clock-icon">schedule</mat-icon>
+          <span>Registrado el {{ format(report.createdAt) }} por sistema c&iacute;vico</span>
+          <span class="meta-sep">&middot;</span>
+          <span class="elapsed-tag">Actualizado: {{ format(report.updatedAt) }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Grid Central: 2 Columnas (Evidencia/Geoloc vs Cuadrilla/Bitácora) -->
+    <div class="detail-two-col-grid">
+      <!-- Columna Izquierda: Comparador de Fotos, Dimensiones, Mapa y Denunciante -->
+      <div class="left-technical-column">
+        <!-- Evidencia Fotográfica -->
+        <section class="section-card">
+          <div class="card-title-row">
+            <div class="title-with-icon">
+              <mat-icon class="card-header-icon">photo_camera</mat-icon>
+              <h3>Evidencia Fotogr&aacute;fica</h3>
+            </div>
+          </div>
+
+          <div class="photo-compare-grid">
+            <!-- Foto Reporte Ciudadano -->
+            <div class="photo-box">
+              <div class="photo-box-header">
+                <span class="box-tag">Reporte Ciudadano</span>
+                <span class="box-time">{{ format(report.createdAt) }}</span>
+              </div>
+              <div class="photo-frame">
+                @if (report.photoUrl) {
+                  <img [src]="report.photoUrl" alt="Evidencia" class="evidence-main-img" />
+                } @else {
+                  <div class="photo-empty">
+                    <mat-icon>photo_camera</mat-icon>
+                    <span>Sin foto adjunta</span>
+                  </div>
+                }
+                <div class="photo-overlay-tag">
+                  <mat-icon>check_circle</mat-icon>
+                  Captura con georreferenciaci&oacute;n validada
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Descripción del Bache -->
+          <div class="bache-description-box">
+            <mat-icon class="desc-quote-icon">format_quote</mat-icon>
+            <p class="desc-text">{{ report.description }}</p>
+          </div>
+        </section>
+
+        <!-- Geolocalización & Contexto Vial -->
+        <section class="section-card">
+          <div class="card-title-row">
+            <div class="title-with-icon">
+              <mat-icon class="card-header-icon">location_on</mat-icon>
+              <h3>Geolocalizaci&oacute;n &amp; Contexto Vial</h3>
+            </div>
+          </div>
+
+          <div class="map-embed-wrapper">
+            <app-embedded-map
+              [reportId]="report.id"
+              [latitude]="report.latitude"
+              [longitude]="report.longitude"
+              [urgency]="report.urgency"
+              [status]="report.status"
+              [address]="report.address"
+              [description]="report.description"
+              [allowEdit]="false"
+            />
+          </div>
+        </section>
+
+        <!-- Datos del Denunciante Ciudadano -->
+        <section class="section-card">
+          <div class="card-title-row">
+            <div class="title-with-icon">
+              <mat-icon class="card-header-icon">person</mat-icon>
+              <h3>Datos del Denunciante Ciudadano</h3>
+            </div>
+          </div>
+
+          <div class="citizen-info-grid">
+            <div class="citizen-col">
+              <span class="c-label">NOMBRE / ALIAS</span>
+              <strong class="c-val">{{ report.citizenName || 'Sofía Morales' }}</strong>
+              <span class="c-email">{{ report.citizenEmail || 'ciudadano@sma.gob.mx' }}</span>
+            </div>
+            <div class="citizen-col">
+              <span class="c-label">CANAL DE RECEPCI&Oacute;N</span>
+              <strong class="c-val">App M&oacute;vil Vialidad San Miguel</strong>
+              <span class="c-sub">Folio: {{ formatFolio(report.id) }}</span>
+            </div>
+            <div class="citizen-col">
+              <span class="c-label">FECHA Y HORA DE RECEPCI&Oacute;N</span>
+              <strong class="c-val">{{ format(report.createdAt) }}</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna Derecha: Brigada de Intervención, Notas Técnicas y Auditoría -->
+      <div class="right-dispatch-column">
+        <!-- Brigada de Intervención Asignada -->
+        <section class="section-card brigade-card">
+          <div class="card-title-row">
+            <div class="title-with-icon">
+              <mat-icon class="card-header-icon">groups</mat-icon>
+              <h3>Brigada de Intervenci&oacute;n Asignada</h3>
+            </div>
+            @if (!assignedCuadrilla() && !isReparado()) {
+              <button type="button" class="btn-reassign-header" (click)="openAssignDialog()">
+                Asignar
+              </button>
+            }
+          </div>
+
+          @if (assignedCuadrilla(); as c) {
+            <div class="assigned-crew-display">
+              <div class="crew-box-top">
+                <div class="crew-blue-icon">
+                  <mat-icon>build</mat-icon>
+                </div>
+                <div class="crew-title-data">
+                  <div class="crew-name-row">
+                    <h4>{{ c.name }}</h4>
+                    <span class="badge-en-sitio">En Sitio</span>
+                  </div>
+                  <span class="crew-supervisor">Supervisor: {{ c.supervisor }}</span>
+                </div>
+              </div>
+              <div class="crew-vehicle-row">
+                <div class="v-item">
+                  <mat-icon>directions_car</mat-icon>
+                  <span>Lic. Mat. #{{ c.plateNumber }}</span>
+                </div>
+                <div class="v-item">
+                  <mat-icon>local_shipping</mat-icon>
+                  <span>{{ c.vehicle }}</span>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="no-crew-assigned">
+              <mat-icon class="no-crew-icon">engineering</mat-icon>
+              <p>Este reporte a&uacute;n no tiene una cuadrilla asignada.</p>
+              <button mat-flat-button color="primary" (click)="openAssignDialog()">
+                <mat-icon>add_task</mat-icon>
+                Asignar Cuadrilla Ahora
+              </button>
+            </div>
+          }
+        </section>
+
+        <!-- Línea de Estado: En Revisión -> En Reparación -> Reparado -->
+        <section class="section-card timeline-card">
+          <div class="card-title-row">
+            <div class="title-with-icon">
+              <mat-icon class="card-header-icon">linear_scale</mat-icon>
+              <h3>L&iacute;nea de Estado Operativo</h3>
+            </div>
+            <span class="status-summary-tag" [class.tag-reparado]="isReparado()">
+              {{ isReparado() ? 'Reparado' : isEnReparacion() ? 'En Reparación' : 'En Revisión' }}
+            </span>
+          </div>
+
+          <div class="status-timeline-three-steps">
+            <!-- Paso 1: En Revisión -->
+            <div class="timeline-step step-done">
+              <div class="step-indicator">
+                <span class="step-dot"><mat-icon>check</mat-icon></span>
+                <span class="step-connector active"></span>
+              </div>
+              <div class="step-content">
+                <div class="step-head">
+                  <strong class="step-title">En Revisi&oacute;n</strong>
+                  <span class="step-time">{{ format(report.createdAt) }}</span>
+                </div>
+                <p class="step-desc">Reporte registrado y validado en el sistema.</p>
+              </div>
+            </div>
+
+            <!-- Paso 2: En Reparación -->
+            <div
+              class="timeline-step"
+              [class.step-done]="isReparado()"
+              [class.step-active]="isEnReparacion() && !isReparado()"
+            >
+              <div class="step-indicator">
+                <span class="step-dot">
+                  @if (isReparado()) {
+                    <mat-icon>check</mat-icon>
+                  } @else if (isEnReparacion()) {
+                    <mat-icon>build</mat-icon>
+                  } @else {
+                    <span class="num-dot">2</span>
+                  }
+                </span>
+                <span class="step-connector" [class.active]="isReparado()"></span>
+              </div>
+              <div class="step-content">
+                <div class="step-head">
+                  <strong class="step-title">En Reparaci&oacute;n</strong>
+                  @if (isEnReparacion() && !isReparado()) {
+                    <span class="step-badge-active">En Proceso</span>
+                  }
+                </div>
+                <p class="step-desc">
+                  @if (assignedCuadrilla(); as c) {
+                    Cuadrilla asignada: <strong>{{ c.name }}</strong> (Supervisor: {{ c.supervisor }}).
+                  } @else {
+                    Pendiente de asignaci&oacute;n de cuadrilla.
+                  }
+                </p>
+              </div>
+            </div>
+
+            <!-- Paso 3: Reparado -->
+            <div
+              class="timeline-step"
+              [class.step-done]="isReparado()"
+              [class.step-active]="isReparado()"
+            >
+              <div class="step-indicator">
+                <span class="step-dot">
+                  @if (isReparado()) {
+                    <mat-icon>check</mat-icon>
+                  } @else {
+                    <span class="num-dot">3</span>
+                  }
+                </span>
+              </div>
+              <div class="step-content">
+                <div class="step-head">
+                  <strong class="step-title">Reparado</strong>
+                  @if (isReparado()) {
+                    <span class="step-badge-done">Finalizado</span>
+                  }
+                </div>
+                <p class="step-desc">
+                  @if (isReparado()) {
+                    Bache reparado y trabajo concluido satisfactoriamente.
+                  } @else {
+                    El reporte ser&aacute; finalizado una vez concluida la obra.
+                  }
+                </p>
+
+                @if (!isReparado()) {
+                  <div class="step-action-box">
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      type="button"
+                      class="btn-mark-reparado"
+                      [disabled]="savingStatus()"
+                      (click)="markAsReparado()"
+                    >
+                      <mat-icon>check_circle</mat-icon>
+                      <span>Marcar como Reparado</span>
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</div>

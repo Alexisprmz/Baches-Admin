@@ -1,0 +1,39 @@
+<div class="embedded-map">
+  <div class="map-host" [style.height.px]="height()">
+    <div #mapEl class="map-canvas"></div>
+
+    <div class="map-actions">
+      @if (allowEdit()) {
+        <button mat-mini-fab class="mini" (click)="editLocation.emit()" aria-label="Alinear ubicación">
+          <mat-icon>edit_location_alt</mat-icon>
+        </button>
+      }
+      <button mat-mini-fab class="mini" (click)="togglePreset()" [attr.aria-label]="isSatellite() ? 'Ver calles' : 'Ver satélite'">
+        <mat-icon>{{ isSatellite() ? 'map' : 'satellite_alt' }}</mat-icon>
+      </button>
+      <button mat-mini-fab class="mini" (click)="recenter()" aria-label="Centrar">
+        <mat-icon>my_location</mat-icon>
+      </button>
+      <button mat-mini-fab class="mini primary" (click)="openFullDialog()" aria-label="Ver pantalla completa">
+        <mat-icon>fullscreen</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="map-footer">
+    @if (allowEdit()) {
+      <button mat-flat-button (click)="editLocation.emit()">
+        <mat-icon>edit_location_alt</mat-icon>
+        Corregir pin
+      </button>
+    }
+    <button mat-stroked-button (click)="openGoogleMaps()">
+      <mat-icon>open_in_new</mat-icon>
+      Google Maps
+    </button>
+    <button mat-flat-button (click)="openFullDialog()">
+      <mat-icon>zoom_out_map</mat-icon>
+      Abrir mapa
+    </button>
+  </div>
+</div>

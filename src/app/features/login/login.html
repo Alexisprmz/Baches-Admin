@@ -1,0 +1,242 @@
+<div class="login-wrapper">
+  <!-- Barra superior gubernamental -->
+  <header class="top-nav-bar">
+    <div class="gov-identity">
+      <span class="gov-bullet"></span>
+      <span class="gov-text">GOBIERNO MUNICIPAL DE SAN MIGUEL DE ALLENDE &middot; GUANAJUATO</span>
+    </div>
+    <div class="system-identity">
+      <div class="system-name">
+        <mat-icon class="shield-mini-icon">verified_user</mat-icon>
+        <span>SISTEMA MUNICIPAL DE GESTI&Oacute;N VIAL</span>
+      </div>
+      <span class="zone-badge">SMA-GTO &middot; ZONA 14N</span>
+    </div>
+  </header>
+
+  <!-- Tarjeta principal de Login (2 columnas) -->
+  <main class="main-login-card">
+    <!-- Columna Izquierda: Información Institucional y Métricas -->
+    <section class="info-column">
+      <div class="info-top">
+        <!-- Encabezado con Escudo / Logo -->
+        <div class="brand-row">
+          <div class="brand-icon-box">
+            <img src="assets/logo.jpg" alt="Logo SMA" class="brand-logo-img" />
+          </div>
+          <div class="brand-titles">
+            <h2 class="municipio-title">San Miguel de Allende</h2>
+            <p class="dep-subtitle">Direcci&oacute;n de Obras P&uacute;blicas y Mantenimiento</p>
+          </div>
+        </div>
+
+        <!-- Título y Descripción -->
+        <div class="hero-block">
+          <h1 class="hero-heading">Panel de Baches e<br />Infraestructura Vial</h1>
+          <p class="hero-description">
+            Gobierno Municipal de San Miguel de Allende, Guanajuato.
+            Plataforma t&eacute;cnica para supervisores en zona urbana y comunidades rurales.
+          </p>
+        </div>
+
+        <!-- Panel de Métricas / Red Vial SMA -->
+        <div class="stats-card">
+          <div class="stats-header">
+            <span class="stats-title">RED VIAL MUNICIPAL SMA</span>
+            <div class="realtime-pill">
+              <span class="pulse-dot"></span>
+              <span>TIEMPO REAL</span>
+            </div>
+          </div>
+          <div class="stats-metrics">
+            <div class="metric-item">
+              <span class="metric-val">540 km</span>
+              <span class="metric-lbl">V&iacute;as Monitoreadas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sello oficial inferior -->
+      <footer class="official-seal">
+        <div class="seal-heading">
+          <mat-icon class="seal-badge-icon">verified</mat-icon>
+          <span>San Miguel de Allende &middot; Patrimonio de la Humanidad</span>
+        </div>
+        <p class="seal-copy">
+          Acceso de uso oficial reservado a personal autorizado de la Direcci&oacute;n
+          de Obras P&uacute;blicas del Municipio de San Miguel de Allende, Gto.
+        </p>
+      </footer>
+    </section>
+
+    <!-- Columna Derecha: Formulario de Autenticación -->
+    <section class="form-column">
+      <div class="form-top-row">
+        <span class="portal-badge">PORTAL MUNICIPAL DE BACHEO</span>
+        <div class="key-badge">
+          <mat-icon class="key-icon">vpn_key</mat-icon>
+        </div>
+      </div>
+
+      <div class="form-headings">
+        <h2 class="login-title">Iniciar Sesi&oacute;n</h2>
+        <p class="login-subtitle">Acceso para supervisores de obra y coordinadores de cuadrilla vial.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+        <!-- Selector de Jurisdicción Operativa Asignada -->
+        <div class="jurisdiction-box">
+          <div class="jur-header-row">
+            <div class="jur-header-title">
+              <mat-icon class="jur-header-icon">lan</mat-icon>
+              <span>Jurisdicci&oacute;n Operativa Asignada <span class="req">*</span></span>
+            </div>
+          </div>
+
+          <div class="jur-options-grid">
+            <button
+              type="button"
+              class="jur-option-card"
+              [class.active]="selectedJurisdiction() === 'Municipal'"
+              (click)="setJurisdiction('Municipal')"
+            >
+              <mat-icon class="option-icon">apartment</mat-icon>
+              <span class="option-name">Municipal (SMA)</span>
+              <span class="option-desc">Urbana &amp; Rural</span>
+            </button>
+
+            <button
+              type="button"
+              class="jur-option-card"
+              [class.active]="selectedJurisdiction() === 'Estatal'"
+              (click)="setJurisdiction('Estatal')"
+            >
+              <mat-icon class="option-icon">domain</mat-icon>
+              <span class="option-name">Estatal (GTO)</span>
+              <span class="option-desc">Rutas Conexas</span>
+            </button>
+
+            <button
+              type="button"
+              class="jur-option-card"
+              [class.active]="selectedJurisdiction() === 'Federal'"
+              (click)="setJurisdiction('Federal')"
+            >
+              <mat-icon class="option-icon">alt_route</mat-icon>
+              <span class="option-name">Federal (SICT)</span>
+              <span class="option-desc">Carreteras Fed.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo: Correo Institucional -->
+        <div class="field-block">
+          <div class="field-label-row">
+            <label for="emailInput" class="input-label">
+              <mat-icon class="label-icon">mail_outline</mat-icon>
+              <span>Correo institucional <span class="req">*</span></span>
+            </label>
+          </div>
+
+          <div
+            class="input-control-box"
+            [class.focused]="emailFocused"
+            [class.has-error]="form.controls.email.touched && form.controls.email.invalid"
+          >
+            <mat-icon class="control-prefix-icon">email</mat-icon>
+            <input
+              id="emailInput"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="correo@gob.mx"
+              (focus)="emailFocused = true"
+              (blur)="emailFocused = false"
+            />
+          </div>
+          @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+            <span class="validation-msg">Ingresa tu correo institucional.</span>
+          } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+            <span class="validation-msg">El correo electr&oacute;nico no es v&aacute;lido.</span>
+          }
+        </div>
+
+        <!-- Campo: Contraseña -->
+        <div class="field-block">
+          <div class="field-label-row">
+            <label for="passwordInput" class="input-label">
+              <mat-icon class="label-icon">lock_outline</mat-icon>
+              <span>Contrase&ntilde;a <span class="req">*</span></span>
+            </label>
+            <a href="javascript:void(0)" class="forgot-pwd-link">
+              &iquest;Olvidaste tu contrase&ntilde;a? / Soporte TI Municipal
+            </a>
+          </div>
+
+          <div
+            class="input-control-box"
+            [class.focused]="passwordFocused"
+            [class.has-error]="form.controls.password.touched && form.controls.password.invalid"
+          >
+            <mat-icon class="control-prefix-icon">key</mat-icon>
+            <input
+              id="passwordInput"
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
+              (focus)="passwordFocused = true"
+              (blur)="passwordFocused = false"
+            />
+            <button
+              type="button"
+              class="password-visibility-btn"
+              (click)="togglePassword()"
+              [attr.aria-label]="hidePassword() ? 'Mostrar contrase&ntilde;a' : 'Ocultar contrase&ntilde;a'"
+            >
+              <mat-icon class="eye-icon">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+            <span class="validation-msg">Ingresa tu contrase&ntilde;a institucional.</span>
+          }
+        </div>
+
+        @if (errorMessage) {
+          <app-error-banner [message]="errorMessage" />
+        }
+
+        <!-- Botón de Envío -->
+        <button
+          type="submit"
+          class="login-action-btn"
+          [disabled]="submitting"
+        >
+          @if (submitting) {
+            <mat-spinner diameter="20" strokeWidth="2.5" />
+          } @else {
+            <mat-icon class="btn-lock-icon">lock</mat-icon>
+            <span class="btn-text">Iniciar sesi&oacute;n</span>
+            <span class="btn-arrow">&rarr;</span>
+          }
+        </button>
+
+        <!-- Leyenda institucional de seguridad -->
+        <div class="official-security-banner">
+          <mat-icon class="security-shield-icon">security</mat-icon>
+          <p class="security-caption">
+            Sistema Oficial de Control Vial &middot; Gobierno Municipal de San Miguel de Allende, Gto.
+          </p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Pie de página institucional -->
+  <footer class="system-footer">
+    <p class="copyright-line">
+      &copy; 2025 Municipio de San Miguel de Allende, Gto. &middot; Patrimonio Cultural de la Humanidad
+    </p>
+  </footer>
+</div>

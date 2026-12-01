@@ -1,0 +1,229 @@
+<div class="heatmap-live-page">
+  <!-- Mapa Fullscreen de fondo -->
+  <div #mapEl class="map-fullscreen"></div>
+
+  <!-- Barra de control superior (Capas y Modos) -->
+  <div class="top-map-bar">
+    <div class="mode-toggle-group">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="!isSatellite()"
+        (click)="toggleLayer(false)"
+      >
+        Vectorial
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="isSatellite()"
+        (click)="toggleLayer(true)"
+      >
+        Satelital
+      </button>
+    </div>
+
+    <div class="map-telemetry-badge">
+      <span class="live-dot-green"></span>
+      <span>GPS RTK ACTIVO (&plusmn;0.05m) &middot; EPSG:4326</span>
+    </div>
+  </div>
+
+  <!-- Panel Lateral Flotante: Operaciones & Brigadas (Image 4) -->
+  <aside class="operations-floating-panel">
+    <!-- Encabezado del panel -->
+    <div class="op-panel-header">
+      <div class="op-title-row">
+        <mat-icon class="op-truck-icon">local_shipping</mat-icon>
+        <div>
+          <h2 class="op-main-title">Operaciones &amp; Brigadas</h2>
+          <span class="op-sector-sub">Sector Metropolitano San Miguel</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contadores Disponibles / Asignadas -->
+    <div class="op-status-counters">
+      <div class="counter-box box-green">
+        <span class="counter-num">0{{ countDisponibles() }}</span>
+        <span class="counter-lbl">DISPONIBLES</span>
+      </div>
+      <div class="counter-box box-blue">
+        <span class="counter-num">0{{ countAsignadas() }}</span>
+        <span class="counter-lbl">ASIGNADAS</span>
+      </div>
+    </div>
+
+    <!-- Lista de Cuadrillas de Bacheo -->
+    <div class="cuadrillas-list-section">
+      <div class="list-head-row">
+        <span class="list-title">&bull; Cuadrillas de Bacheo</span>
+        <span class="list-count">11 Unidades GPS</span>
+      </div>
+
+      <div class="cuadrillas-cards-scroll">
+        @for (c of cuadrillas(); track c.id) {
+          <div class="crew-operation-card" (click)="focusCuadrilla(c)">
+            <div class="card-top-line">
+              <strong class="crew-card-title">{{ c.name }}</strong>
+              <span
+                class="crew-status-tag"
+                [class.tag-avail]="c.status === 'disponible'"
+                [class.tag-sitio]="c.status === 'asignada'"
+                [class.tag-recarga]="c.status === 'no_disponible'"
+              >
+                {{ c.status === 'asignada' ? 'Asignada a Reporte' : 'Disponible' }}
+              </span>
+            </div>
+            <div class="crew-details-line">
+              <span>{{ c.operativesCount }} operarios</span>
+              <span>&middot;</span>
+              <span>{{ c.vehicle }}</span>
+            </div>
+            <div class="crew-loc-line">
+              <mat-icon class="loc-mini-icon">location_on</mat-icon>
+              <span>{{ c.currentLocation }}</span>
+            </div>
+
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Reportes Críticos Pendientes -->
+    <div class="critical-pending-section">
+      <div class="list-head-row">
+        <span class="list-title text-red">&bull; Reportes Cr&iacute;ticos Pendientes</span>
+        <span class="urgency-counter-badge">03 Urgentes</span>
+      </div>
+
+      <div class="pending-reports-list">
+        @for (rep of pendingCriticalReports(); track rep.id; let idx = $index) {
+          <div
+            class="pending-crit-item"
+            [class.item-selected]="selectedCritical()?.id === rep.id"
+            (click)="selectCriticalReport(rep)"
+          >
+            <div class="crit-item-top">
+              <span class="crit-level-badge">CR&Iacute;TICO &middot; SEVERIDAD 5/5</span>
+              <span class="crit-time-ago">Hace {{ (idx + 1) * 20 }} min</span>
+            </div>
+            <h4 class="crit-item-name">{{ rep.description }}</h4>
+            <p class="crit-item-addr">{{ rep.address || 'San Miguel de Allende, Gto.' }}</p>
+
+            <div class="crit-item-action-row">
+              <span class="carto-focus">
+                <mat-icon class="focus-icon">my_location</mat-icon>
+                En foco cartogr&aacute;fico
+              </span>
+              @if (!cuadrillasService.getCuadrillaForReport(rep.id, rep.jurisdiction)) {
+                <button
+                  type="button"
+                  class="btn-assign-mini"
+                  (click)="$event.stopPropagation(); assignNow(rep)"
+                >
+                  Asignar
+                </button>
+              } @else {
+                <span class="carto-focus">Asignada</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </aside>
+
+  <!-- Nota Flotante con Info de Reporte Crítico (Image 4) -->
+  @if (selectedCritical(); as crit) {
+    <div class="critical-incident-card">
+      <div class="crit-card-top-header">
+        <div class="crit-title-pill">
+          <span class="pulse-red-dot"></span>
+          <strong>INCIDENTE CR&Iacute;TICO</strong>
+        </div>
+        <button
+          type="button"
+          class="btn-close-crit-card"
+          (click)="selectedCritical.set(null)"
+          title="Cerrar nota"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="crit-card-photo-banner">
+        @if (crit.photoUrl) {
+          <img [src]="crit.photoUrl" alt="Evidencia de Incidente" class="crit-banner-img" />
+        } @else {
+          <div class="crit-no-photo-banner">
+            <mat-icon>warning_amber</mat-icon>
+            <span>Evidencia georreferenciada validada</span>
+          </div>
+        }
+        <span class="crit-sev-tag">SEV-5 &middot; CR&Iacute;TICO</span>
+      </div>
+
+      <div class="crit-card-content">
+        <h3 class="crit-desc-title">{{ crit.description }}</h3>
+        <p class="crit-location-text">
+          <mat-icon class="loc-pin-icon">place</mat-icon>
+          <span>{{ crit.address || 'San Miguel de Allende, Gto.' }}</span>
+        </p>
+        <div class="crit-coords-text">
+          <span>Coord: {{ crit.latitude.toFixed(5) }}&deg;, {{ crit.longitude.toFixed(5) }}&deg;</span>
+        </div>
+
+        <div class="crit-brigade-proximity">
+          <mat-icon class="proximity-icon">local_shipping</mat-icon>
+          <span>Brigada m&aacute;s cercana: <strong>Cuadrilla Alfa-3</strong> (&approx;1.2 km)</span>
+        </div>
+
+        <div class="crit-actions-row">
+          @if (!cuadrillasService.getCuadrillaForReport(crit.id, crit.jurisdiction)) {
+            <button
+              type="button"
+              class="btn-crit-dispatch"
+              (click)="assignNow(crit)"
+            >
+              <mat-icon>engineering</mat-icon>
+              <span>Asignar Cuadrilla</span>
+            </button>
+          }
+
+          <button
+            type="button"
+            class="btn-crit-detail"
+            (click)="goToDetail(crit.id)"
+          >
+            <mat-icon>open_in_new</mat-icon>
+            <span>Ver Detalle</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Leyenda Cartográfica Inferior (Image 4) -->
+  <footer class="map-carto-legend">
+    <div class="legend-scale-col">
+      <span class="legend-scale-label">LEYENDA CARTOGR&Aacute;FICA VIAL</span>
+      <div class="legend-density-row">
+        <span>Densidad Baches:</span>
+        <span class="density-chip">Baja</span>
+        <span class="density-chip chip-crit">Cr&iacute;tica / Extrema</span>
+      </div>
+    </div>
+
+    <div class="legend-crews-row">
+      <div class="legend-crew-item">
+        <span class="leg-bullet bullet-green"></span>
+        <span>Brigada Disponible</span>
+      </div>
+      <div class="legend-crew-item">
+        <span class="leg-bullet bullet-blue"></span>
+        <span>Brigada Asignada</span>
+      </div>
+    </div>
+  </footer>
+</div>
