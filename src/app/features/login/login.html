@@ -85,6 +85,36 @@
       </div>
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+        <!-- Tarjetas informativas de Jurisdicciones (no interactivas) -->
+        <div class="jurisdiction-box">
+          <div class="jur-header-row">
+            <div class="jur-header-title">
+              <mat-icon class="jur-header-icon">lan</mat-icon>
+              <span>Jurisdicciones de Cobertura</span>
+            </div>
+          </div>
+
+          <div class="jur-options-grid">
+            <div class="jur-option-card" style="cursor: default;">
+              <mat-icon class="option-icon">apartment</mat-icon>
+              <span class="option-name">Municipal (SMA)</span>
+              <span class="option-desc">Urbana &amp; Rural</span>
+            </div>
+
+            <div class="jur-option-card" style="cursor: default;">
+              <mat-icon class="option-icon">domain</mat-icon>
+              <span class="option-name">Estatal (GTO)</span>
+              <span class="option-desc">Rutas Conexas</span>
+            </div>
+
+            <div class="jur-option-card" style="cursor: default;">
+              <mat-icon class="option-icon">alt_route</mat-icon>
+              <span class="option-name">Federal (SICT)</span>
+              <span class="option-desc">Carreteras Fed.</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Campo: Correo Institucional -->
         <div class="field-block">
           <div class="field-label-row">
