@@ -4,11 +4,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AuthService } from '../../core/auth.service';
-import { ZoneService } from '../../services/zone.service';
 import { ErrorBanner } from '../../shared/ui';
 import { environment } from '../../../environments/environment';
-
-export type JurisdictionOption = 'Municipal' | 'Estatal' | 'Federal';
 
 /** Pantalla de inicio de sesión institucional para administradores. */
 @Component({
@@ -25,12 +22,10 @@ export type JurisdictionOption = 'Municipal' | 'Estatal' | 'Federal';
 })
 export class Login {
   private readonly auth = inject(AuthService);
-  private readonly zoneService = inject(ZoneService);
   private readonly fb = inject(FormBuilder);
 
   protected readonly appName = environment.appName;
   protected readonly hidePassword = signal(true);
-  protected readonly selectedJurisdiction = signal<JurisdictionOption>(this.zoneService.currentZone());
 
   protected emailFocused = false;
   protected passwordFocused = false;
@@ -38,7 +33,6 @@ export class Login {
   protected readonly form = this.fb.nonNullable.group({
     email: ['admin@sma.gob.mx', [Validators.required, Validators.email]],
     password: ['Admin123!', [Validators.required]],
-    rememberMe: [true],
   });
 
   protected get errorMessage(): string | null {
@@ -47,12 +41,6 @@ export class Login {
 
   protected get submitting(): boolean {
     return this.auth.isSubmitting();
-  }
-
-  protected setJurisdiction(jur: JurisdictionOption): void {
-    this.selectedJurisdiction.set(jur);
-    this.zoneService.setZone(jur);
-    this.form.controls.email.setValue('admin@sma.gob.mx');
   }
 
   protected togglePassword(): void {

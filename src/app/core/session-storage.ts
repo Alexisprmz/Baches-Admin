@@ -5,32 +5,34 @@ import { AppUser, appUserFromJson } from '../models/app-user';
 const TOKEN_KEY = 'auth.token';
 const USER_KEY = 'auth.user';
 
-/** Persistencia local de la sesión (token JWT y datos del usuario). */
+/** Sesión en memoria (sin persistencia en localStorage entre recargas). */
 @Injectable({ providedIn: 'root' })
 export class SessionStorage {
+  private token: string | null = null;
+  private user: AppUser | null = null;
+
+  constructor() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
   save(token: string, user: AppUser): void {
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this.token = token;
+    this.user = user;
   }
 
   clear(): void {
+    this.token = null;
+    this.user = null;
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }
 
   readToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    return this.token;
   }
 
   readUser(): AppUser | null {
-    const raw = localStorage.getItem(USER_KEY);
-    if (!raw) {
-      return null;
-    }
-    try {
-      return appUserFromJson(JSON.parse(raw) as Record<string, unknown>);
-    } catch {
-      return null;
-    }
+    return this.user;
   }
 }

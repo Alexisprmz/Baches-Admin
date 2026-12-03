@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Jurisdiction, parseJurisdiction, parseStatus, parseUrgency, ReportStatus, Urgency } from './report-enums';
 
 export interface ReportListItem {
@@ -70,10 +71,12 @@ function normalizePhotoUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   const uploadsIdx = url.indexOf('/uploads/');
   if (uploadsIdx !== -1) {
-    const host = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-    return `http://${host}:5109${url.substring(uploadsIdx)}`;
+    return `${environment.apiBaseUrl}${url.substring(uploadsIdx)}`;
   }
-  return url.replace('http://10.0.2.2:5109', 'http://localhost:5109');
+  return url
+    .replace('http://localhost:5109', environment.apiBaseUrl)
+    .replace('http://127.0.0.1:5109', environment.apiBaseUrl)
+    .replace('http://10.0.2.2:5109', environment.apiBaseUrl);
 }
 
 export function reportListItemFromJson(json: Record<string, unknown>): ReportListItem {
