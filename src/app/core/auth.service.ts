@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiClient } from '../core/api-client';
@@ -19,6 +20,7 @@ interface LoginResponse {
 export class AuthService {
   private readonly client = inject(ApiClient);
   private readonly storage = inject(SessionStorage);
+  private readonly router = inject(Router);
 
   private readonly _status = signal<AuthStatus>('unknown');
   private readonly _user = signal<AppUser | null>(null);
@@ -69,6 +71,7 @@ export class AuthService {
       this.storage.save(response.token, user);
       this._user.set(user);
       this._status.set('authenticated');
+      await this.router.navigate(['/dashboard']);
       return true;
     } catch (error) {
       this._error.set(toApiException(error).message);
@@ -83,6 +86,7 @@ export class AuthService {
     this._user.set(null);
     this._error.set(null);
     this._status.set('unauthenticated');
+    void this.router.navigate(['/login']);
   }
 
   clearError(): void {
