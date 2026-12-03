@@ -1,7 +1,8 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { toApiException } from '../core/api-exception';
+import { ApiException, toApiException } from '../core/api-exception';
+import { SessionStorage } from '../core/session-storage';
 import { PagedResult } from '../models/paged-result';
 import { ReportDetail, ReportListItem } from '../models/report';
 import { DEFAULT_FILTERS, ReportFilters } from '../models/report-filters';
@@ -14,6 +15,7 @@ import { ZoneService } from './zone.service';
 export class ReportsStore {
   private readonly service = inject(ReportsService);
   private readonly zoneService = inject(ZoneService);
+  private readonly sessionStorage = inject(SessionStorage);
 
   private readonly _filters = signal<ReportFilters>({
     ...DEFAULT_FILTERS,
@@ -29,19 +31,21 @@ export class ReportsStore {
       const currentZone = this.zoneService.currentZone();
       if (this._filters().jurisdiction !== currentZone) {
         this._filters.update((f) => ({ ...f, jurisdiction: currentZone, page: 1 }));
-        void this.load(false);
+        if (this.sessionStorage.readToken()) {
+          void this.load(false);
+        }
       }
     });
 
     if (typeof window !== 'undefined') {
       window.setInterval(() => {
-        if (!this._loading()) {
+        if (!this._loading() && this.sessionStorage.readToken()) {
           void this.load(false);
         }
       }, 8000);
 
       window.addEventListener('focus', () => {
-        if (!this._loading()) {
+        if (!this._loading() && this.sessionStorage.readToken()) {
           void this.load(false);
         }
       });

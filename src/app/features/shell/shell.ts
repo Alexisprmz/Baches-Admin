@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,6 +9,8 @@ import { AuthService } from '../../core/auth.service';
 import { ReportsStore } from '../../services/reports-store';
 import { CuadrillasService } from '../../services/cuadrillas.service';
 import { ZoneService, AdminZone } from '../../services/zone.service';
+import { NotifierService } from '../../services/notifier.service';
+import { NotificationSoundService } from '../../services/notification-sound.service';
 import { environment } from '../../../environments/environment';
 
 export interface AdminNotification {
@@ -44,12 +46,41 @@ export class Shell {
   protected readonly reportsStore = inject(ReportsStore);
   protected readonly cuadrillasService = inject(CuadrillasService);
   protected readonly zoneService = inject(ZoneService);
+  private readonly notifier = inject(NotifierService);
+  private readonly sound = inject(NotificationSoundService);
 
   protected readonly appName = environment.appName;
   protected readonly user = this.auth.user;
   protected readonly activeZone = this.zoneService.currentZone;
 
   private readonly _readNotificationIds = signal<Set<string>>(new Set());
+  private readonly _knownNotificationIds = new Set<string>();
+  private _notificationsInitialized = false;
+
+  constructor() {
+    effect(() => {
+      if (!this.reportsStore.hasLoadedOnce()) return;
+      const items = this.notifications();
+      if (!this._notificationsInitialized) {
+        for (const item of items) {
+          this._knownNotificationIds.add(item.id);
+        }
+        this._notificationsInitialized = true;
+        return;
+      }
+
+      const fresh = items.filter((item) => !this._knownNotificationIds.has(item.id));
+      if (fresh.length > 0) {
+        for (const item of fresh) {
+          this._knownNotificationIds.add(item.id);
+        }
+        const newest = fresh[0];
+        this.sound.playChime();
+        this.notifier.info(newest.title);
+        this.sound.showDesktopNotification(newest.title, newest.subtitle);
+      }
+    });
+  }
 
   protected setZone(zone: AdminZone): void {
     this.zoneService.setZone(zone);
