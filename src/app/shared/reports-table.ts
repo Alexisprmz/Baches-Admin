@@ -17,9 +17,6 @@ import { formatDateTime } from './format';
       <table class="custom-reports-table">
         <thead>
           <tr>
-            <th class="col-check">
-              <input type="checkbox" class="table-check" />
-            </th>
             <th class="col-folio">FOLIO</th>
             <th class="col-evidence">EVIDENCIA</th>
             <th class="col-location">UBICACI&Oacute;N &amp; GPS</th>
@@ -34,11 +31,6 @@ import { formatDateTime } from './format';
           @for (report of reports(); track report.id; let i = $index) {
             @let cuadrilla = cuadrillasService.getCuadrillaForReport(report.id, report.jurisdiction);
             <tr class="report-row" (click)="open.emit(report)">
-              <!-- Checkbox -->
-              <td class="col-check" (click)="$event.stopPropagation()">
-                <input type="checkbox" class="table-check" />
-              </td>
-
               <!-- Folio -->
               <td class="col-folio">
                 <span class="folio-code">{{ formatFolio(report) }}</span>
