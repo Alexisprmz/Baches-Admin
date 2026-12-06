@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { ApiException, toApiException } from '../core/api-exception';
@@ -8,18 +8,15 @@ import { ReportDetail, ReportListItem } from '../models/report';
 import { DEFAULT_FILTERS, ReportFilters } from '../models/report-filters';
 import { EMPTY_SUMMARY, ReportSummary } from '../models/report-summary';
 import { ReportsService } from './reports.service';
-import { ZoneService } from './zone.service';
 
 /** Estado de la bandeja de reportes: filtros, página actual y resumen. */
 @Injectable({ providedIn: 'root' })
 export class ReportsStore {
   private readonly service = inject(ReportsService);
-  private readonly zoneService = inject(ZoneService);
   private readonly sessionStorage = inject(SessionStorage);
 
   private readonly _filters = signal<ReportFilters>({
     ...DEFAULT_FILTERS,
-    jurisdiction: this.zoneService.currentZone(),
   });
   private readonly _page = signal<PagedResult<ReportListItem> | null>(null);
   private readonly _summary = signal<ReportSummary>({ ...EMPTY_SUMMARY });
@@ -27,16 +24,6 @@ export class ReportsStore {
   private readonly _error = signal<string | null>(null);
 
   constructor() {
-    effect(() => {
-      const currentZone = this.zoneService.currentZone();
-      if (this._filters().jurisdiction !== currentZone) {
-        this._filters.update((f) => ({ ...f, jurisdiction: currentZone, page: 1 }));
-        if (this.sessionStorage.readToken()) {
-          void this.load(false);
-        }
-      }
-    });
-
     if (typeof window !== 'undefined') {
       window.setInterval(() => {
         if (!this._loading() && this.sessionStorage.readToken()) {
@@ -68,7 +55,7 @@ export class ReportsStore {
     }
 
     try {
-      const jur = this._filters().jurisdiction ?? this.zoneService.currentZone();
+      const jur = this._filters().jurisdiction ?? null;
       const [page, summary] = await Promise.all([
         firstValueFrom(this.service.fetchReports(this._filters())),
         firstValueFrom(this.service.fetchSummary(jur)),
@@ -81,6 +68,11 @@ export class ReportsStore {
     } finally {
       this._loading.set(false);
     }
+  }
+
+  async setJurisdiction(jurisdiction: string | null): Promise<void> {
+    this._filters.update((f) => ({ ...f, jurisdiction, page: 1 }));
+    await this.load();
   }
 
   refresh(): Promise<void> {

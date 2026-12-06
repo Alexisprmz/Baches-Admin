@@ -44,6 +44,14 @@
           <button
             type="button"
             class="jur-btn"
+            [class.active]="selectedJur() === null"
+            (click)="selectJur(null)"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            class="jur-btn"
             [class.active]="selectedJur() === 'Municipal'"
             (click)="selectJur('Municipal')"
           >

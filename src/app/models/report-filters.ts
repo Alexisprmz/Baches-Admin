@@ -17,7 +17,7 @@ export const DEFAULT_FILTERS: ReportFilters = {
   urgency: null,
   jurisdiction: null,
   page: 1,
-  pageSize: 20,
+  pageSize: 100,
 };
 
 export function hasActiveFilters(filters: ReportFilters): boolean {

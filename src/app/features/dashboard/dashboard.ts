@@ -31,7 +31,7 @@ export class Dashboard {
   private readonly router = inject(Router);
 
   protected readonly searchTerm = signal('');
-  protected readonly selectedJur = this.zoneService.currentZone;
+  protected readonly selectedJur = computed(() => this.store.filters().jurisdiction ?? null);
   protected readonly currentStatus = signal<string | null>(null);
   protected readonly currentUrgency = signal<string | null>(null);
 
@@ -102,8 +102,8 @@ export class Dashboard {
     this.searchTerm.set('');
   }
 
-  protected selectJur(jur: 'Municipal' | 'Estatal' | 'Federal'): void {
-    this.zoneService.setZone(jur);
+  protected selectJur(jur: 'Municipal' | 'Estatal' | 'Federal' | null): void {
+    void this.store.setJurisdiction(jur);
   }
 
   protected setStatusFilter(status: string | null): void {
