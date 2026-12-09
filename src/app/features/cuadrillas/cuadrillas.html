@@ -36,16 +36,6 @@
         Asignadas a Reporte ({{ asignadasCount() }})
       </button>
     </div>
-
-    <div class="filter-jurisdiction">
-      <span class="jur-label">Zona / Jurisdicci&oacute;n:</span>
-      <select [ngModel]="selectedJur()" (ngModelChange)="onJurisdictionChange($event)" class="jur-native-select">
-        <option value="Todos">Todas las zonas</option>
-        <option value="Municipal">Municipal</option>
-        <option value="Estatal">Estatal</option>
-        <option value="Federal">Federal</option>
-      </select>
-    </div>
   </div>
 
   <!-- Grid de Cuadrillas -->

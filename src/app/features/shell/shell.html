@@ -78,35 +78,11 @@
     <!-- Topbar Gubernamental -->
     <header class="app-topbar">
       <div class="topbar-left" [class.shifted-for-arrow]="!isSidebarOpen()">
-        <!-- Selector de Zonas / Jurisdicciones desde el Menú de Arriba -->
+        <!-- Jurisdicción única: San Miguel de Allende -->
         <div class="jurisdiction-tabs">
-          <button
-            type="button"
-            class="jur-tab"
-            [class.active-jur]="activeZone() === 'Municipal'"
-            (click)="setZone('Municipal')"
-            title="Filtrar por Zona Municipal"
-          >
-            Municipal
-          </button>
-          <button
-            type="button"
-            class="jur-tab"
-            [class.active-jur]="activeZone() === 'Estatal'"
-            (click)="setZone('Estatal')"
-            title="Filtrar por Zona Estatal"
-          >
-            Estatal
-          </button>
-          <button
-            type="button"
-            class="jur-tab"
-            [class.active-jur]="activeZone() === 'Federal'"
-            (click)="setZone('Federal')"
-            title="Filtrar por Zona Federal"
-          >
-            Federal
-          </button>
+          <span class="jur-tab active-jur" style="cursor: default;">
+            San Miguel de Allende
+          </span>
         </div>
       </div>
 

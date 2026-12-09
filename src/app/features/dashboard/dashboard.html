@@ -36,45 +36,6 @@
           </button>
         }
       </div>
-
-      <!-- Selector de Jurisdicción -->
-      <div class="jurisdiction-filter-group">
-        <span class="filter-group-label">JURISDICCI&Oacute;N:</span>
-        <div class="jur-btn-group">
-          <button
-            type="button"
-            class="jur-btn"
-            [class.active]="selectedJur() === null"
-            (click)="selectJur(null)"
-          >
-            Todas
-          </button>
-          <button
-            type="button"
-            class="jur-btn"
-            [class.active]="selectedJur() === 'Municipal'"
-            (click)="selectJur('Municipal')"
-          >
-            Municipal
-          </button>
-          <button
-            type="button"
-            class="jur-btn"
-            [class.active]="selectedJur() === 'Estatal'"
-            (click)="selectJur('Estatal')"
-          >
-            Estatal
-          </button>
-          <button
-            type="button"
-            class="jur-btn"
-            [class.active]="selectedJur() === 'Federal'"
-            (click)="selectJur('Federal')"
-          >
-            Federal
-          </button>
-        </div>
-      </div>
     </div>
 
     <!-- Filtros de Estatus y Urgencia -->
