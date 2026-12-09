@@ -117,7 +117,7 @@ export class HeatMapPage implements AfterViewInit, OnDestroy {
 
     this.tileLayer = createTileLayer(this.preset()).addTo(this.map);
     this.renderHeatmap();
-    this.renderCuadrillasMarkers();
+    this.renderCriticalMarkers();
 
     void this.store.load();
   }
@@ -202,27 +202,30 @@ export class HeatMapPage implements AfterViewInit, OnDestroy {
     this.criticalMarkers.forEach((m) => this.map?.removeLayer(m));
     this.criticalMarkers = [];
 
-    const criticals = this.pendingCriticalReports();
-    criticals.forEach((rep) => {
-      const icon = L.divIcon({
-        className: 'critical-pulse-marker',
-        html: `
-          <div class="pulse-beacon">
-            <span class="pulse-ring"></span>
-            <span class="beacon-core"></span>
-          </div>
-        `,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-      });
+    const reports = this.reportsStore.reports();
+    reports.forEach((rep) => {
+      const color = rep.status === 'Reparado'
+        ? '#16a34a'
+        : rep.urgency === 'Alta'
+          ? '#dc2626'
+          : rep.status === 'EnRevision'
+            ? '#ea580c'
+            : '#2563eb';
 
-      const marker = L.marker([rep.latitude, rep.longitude], { icon })
+      const marker = L.circleMarker([rep.latitude, rep.longitude], {
+        radius: rep.urgency === 'Alta' ? 9 : 7,
+        fillColor: color,
+        color: '#ffffff',
+        weight: 2.5,
+        opacity: 1,
+        fillOpacity: 0.92,
+      })
         .addTo(this.map!)
         .on('click', () => {
           this.selectCriticalReport(rep);
         });
 
-      this.criticalMarkers.push(marker);
+      this.criticalMarkers.push(marker as any);
     });
   }
 
