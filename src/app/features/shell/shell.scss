@@ -514,8 +514,10 @@
 
 /* ===== Panel de Notificaciones Operativas ===== */
 .notif-panel {
-  width: 360px;
-  max-width: 92vw;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
   background: #ffffff;
   display: flex;
   flex-direction: column;
@@ -524,14 +526,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 12px 14px;
     border-bottom: 1px solid #e2e8f0;
 
     .notif-header-title {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
       font-weight: 800;
       color: #0f172a;
 
@@ -539,16 +543,19 @@
         font-size: 18px;
         width: 18px;
         height: 18px;
+        flex-shrink: 0;
         color: #1d4ed8;
       }
 
       .notif-count-pill {
         background: #fee2e2;
         color: #b91c1c;
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 800;
-        padding: 2px 7px;
+        padding: 2px 8px;
         border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
     }
 
@@ -559,8 +566,10 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      padding: 4px 6px;
+      padding: 4px 8px;
       border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
 
       &:hover {
         background: #eff6ff;
@@ -569,20 +578,23 @@
   }
 
   .notif-panel-list {
-    max-height: 360px;
+    max-height: 380px;
     overflow-y: auto;
-    padding: 8px;
+    overflow-x: hidden;
+    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 
     .notif-item {
       display: flex;
       align-items: flex-start;
       gap: 10px;
       width: 100%;
+      box-sizing: border-box;
       text-align: left;
-      padding: 10px;
+      white-space: normal;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid #e2e8f0;
       background: #f8fafc;
@@ -644,7 +656,9 @@
             font-size: 12px;
             font-weight: 700;
             color: #0f172a;
-            line-height: 1.3;
+            line-height: 1.35;
+            white-space: normal;
+            word-break: break-word;
           }
 
           .notif-unread-dot {
@@ -658,9 +672,11 @@
 
         .notif-item-sub {
           margin: 3px 0 4px;
-          font-size: 11px;
+          font-size: 11.5px;
           color: #475569;
-          line-height: 1.35;
+          line-height: 1.38;
+          white-space: normal;
+          word-break: break-word;
         }
 
         .notif-item-time {
@@ -711,5 +727,30 @@
     .footer-action-link {
       justify-content: center;
     }
+  }
+}
+
+@media (max-width: 768px) {
+  .top-header-bar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .jurisdiction-tabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+  }
+
+  .user-profile-widget .user-info-text {
+    display: none;
+  }
+
+  .page-content-area {
+    overflow-x: hidden;
   }
 }

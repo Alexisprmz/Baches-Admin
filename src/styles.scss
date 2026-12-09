@@ -164,3 +164,15 @@ body {
   --mdc-snackbar-supporting-text-color: #fff;
 }
 
+/* ===== Menú de notificaciones operativas ===== */
+.mat-mdc-menu-panel.admin-notifications-menu {
+  width: min(400px, calc(100vw - 24px)) !important;
+  max-width: min(400px, calc(100vw - 24px)) !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+.mat-mdc-menu-panel.admin-notifications-menu .mat-mdc-menu-content {
+  padding: 0 !important;
+}
+

@@ -130,7 +130,7 @@
             <div class="notif-panel-header">
               <div class="notif-header-title">
                 <mat-icon class="notif-header-icon">notifications_active</mat-icon>
-                <span>Notificaciones ({{ activeZone() }})</span>
+                <span>Notificaciones</span>
                 @if (unreadNotificationsCount() > 0) {
                   <span class="notif-count-pill">{{ unreadNotificationsCount() }} nuevas</span>
                 }
@@ -184,7 +184,7 @@
               } @empty {
                 <div class="notif-empty">
                   <mat-icon>notifications_off</mat-icon>
-                  <span>Sin notificaciones en zona {{ activeZone() }}</span>
+                  <span>Sin notificaciones recientes</span>
                 </div>
               }
             </div>
@@ -198,7 +198,7 @@
           </div>
           <div class="user-info-text">
             <span class="user-display-name">Administrador General</span>
-            <span class="user-role-label">Control Vial &middot; Zona {{ activeZone() }}</span>
+            <span class="user-role-label">Control Vial</span>
           </div>
         </div>
       </div>
